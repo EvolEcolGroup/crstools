@@ -234,8 +234,11 @@ test_that("sphere method is stable across the antimeridian", {
 
 # check that the sphere method is not affected by stepping over the North Pole
 test_that("sphere method is stable near the poles", {
-  # equidistant cylindrical: each pole is a line as long as the equator
-  location_eqc <- sf::st_transform(location, "+proj=eqc")
+  # equidistant cylindrical: each pole is a line as long as the equator.
+  # Use the spherical form, with the same radius as the sphere method: since
+  # PROJ 9.8, "+proj=eqc" on an ellipsoid follows the meridian arc, so its
+  # scale along the meridian is no longer 1 (it is 1.0034 at the poles)
+  location_eqc <- sf::st_transform(location, "+proj=eqc +R=6378137")
   # centres mirrored around the equator; the north step of the northern
   # centre crosses the North Pole and lands on the opposite meridian
   metrics <- get_distortion_metrics(location_eqc,
