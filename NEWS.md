@@ -1,3 +1,5 @@
+# crstools (development version)
+
 # crstools 1.2.0
 * implement plotting function for GCPs.
 * Allow to choose transformation method when georeferencing rasters.
