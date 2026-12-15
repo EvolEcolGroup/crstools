@@ -1,4 +1,4 @@
-# crstools
+# crstools <a href="https://evolecolgroup.github.io/crstools/"><img src="man/figures/logo.png" align="right" height="138" alt="crstools website" /></a>
 
 <!-- badges: start -->
 [![codecov](https://app.codecov.io/gh/EvolEcolGroup/crstools/graph/badge.svg?token=Z0JX70MBhw)](https://app.codecov.io/gh/EvolEcolGroup/crstools)
