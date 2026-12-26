@@ -55,7 +55,9 @@ choose_gcp <- function(image_obj, gcp = NULL, col = "red") {
     # check that the image dimensions are stored as an attribute
     if (!is.null(attr(gcp, "image_dims"))) {
       img_dims <- attr(gcp, "image_dims")
-      if (!all(img_dims == dim(img))) {
+      # only height and width matter (adding transparency to an image changes
+      # the number of channels, but not the coordinates)
+      if (!all(img_dims[1:2] == dim(img)[1:2])) {
         stop("Image dimensions do not match the dimensions stored in gcp.")
       }
     } else {

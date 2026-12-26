@@ -182,3 +182,27 @@ test_that("plot_gcp and choose_gcp reject CMYK images", {
   expect_error(plot_gcp(jpeg::readJPEG(img_path), gcp = gcp), "not CMYK")
   expect_error(choose_gcp(img_path), "not CMYK")
 })
+
+test_that("GCPs can be reused if only the number of channels changes", {
+  local_mocked_bindings(
+    x11 = function(...) grDevices::pdf(NULL),
+    .package = "grDevices"
+  )
+  local_mocked_bindings(
+    locator = function(...) NULL,
+    .package = "graphics"
+  )
+  gcp <- data.frame(id = 1, x = 5, y = 5, longitude = 0, latitude = 0)
+  attr(gcp, "image_dims") <- c(20L, 40L, 3L)
+  img_rgba <- array(0.5, dim = c(20, 40, 4))
+
+  expect_no_error(gcp_new <- choose_gcp(img_rgba, gcp = gcp))
+  expect_equal(attr(gcp_new, "image_dims"), c(20, 40, 4))
+  expect_no_error(plot_gcp(img_rgba, gcp = gcp))
+  grDevices::dev.off()
+
+  # a change in height or width is still an error
+  img_wide <- array(0.5, dim = c(20, 41, 4))
+  expect_error(choose_gcp(img_wide, gcp = gcp), "dimensions do not match")
+  expect_error(plot_gcp(img_wide, gcp = gcp), "dimensions do not match")
+})
