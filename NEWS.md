@@ -1,3 +1,5 @@
+# crstools (development version)
+
 # crstools 1.2.0
 * Allow using PNG images in addition to JPEG in `choose_gcp()`, `plot_gcp()`,
   and `georeference_img()`.
