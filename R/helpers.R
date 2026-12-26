@@ -36,15 +36,19 @@ load_image <- function(image_obj, require_colour = TRUE) {
     if (!file.exists(image_obj)) {
       stop("File does not exist: ", image_obj)
     }
-    ext <- tolower(tools::file_ext(image_obj))
-    if (ext %in% c("jpg", "jpeg")) {
+    # identify the format from the first bytes of the file, as extensions can be
+    # missing or wrong (e.g. a PNG downloaded as .jpg)
+    signature <- readBin(image_obj, what = "raw", n = 8)
+    jpeg_signature <- as.raw(c(0xff, 0xd8, 0xff))
+    png_signature <- as.raw(c(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a))
+    if (identical(signature[1:3], jpeg_signature)) {
       img <- jpeg::readJPEG(image_obj)
-    } else if (ext == "png") {
+    } else if (identical(signature, png_signature)) {
       img <- png::readPNG(image_obj)
     } else {
       stop(
-        "Unsupported image format '", ext,
-        "'. Supported formats are JPEG (.jpg, .jpeg) and PNG (.png)."
+        "Unsupported image format: ", image_obj,
+        " is not a JPEG or PNG file."
       )
     }
   } else if (is.array(image_obj)) {

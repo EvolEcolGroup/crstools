@@ -151,3 +151,21 @@ test_that("plot_gcp and choose_gcp support RGB and RGBA PNG files", {
     "Unsupported image format"
   )
 })
+
+test_that("plot_gcp identifies the image format from the file content", {
+  gcp <- data.frame(id = 1, x = 5, y = 5)
+  img_array <- array(0.5, dim = c(20, 40, 3))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+
+  # JPEG files with an unusual, missing or wrong extension
+  for (ext in c(".jfif", "", ".png")) {
+    jpeg_path <- tempfile(fileext = ext)
+    jpeg::writeJPEG(img_array, jpeg_path)
+    expect_no_error(plot_gcp(jpeg_path, gcp = gcp))
+  }
+  # PNG file with a JPEG extension
+  png_path <- tempfile(fileext = ".jpg")
+  png::writePNG(img_array, png_path)
+  expect_no_error(plot_gcp(png_path, gcp = gcp))
+})
