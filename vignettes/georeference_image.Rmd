@@ -199,6 +199,14 @@ reference map, especially in the eastern part of Europe.
 This is likely due to geographically uneven distribution of the GCPs, which
 can lead to inaccuracies in the georeferencing process.
 
+Note that `geom_spatraster_rgb()` ignores transparency, so the transparent areas
+of a PNG image are usually plotted in black. If the georeferenced image has a
+fourth layer (alpha), it is 0 where the image is fully transparent, and we can
+use it to remove those areas before plotting:
+```{r mask_transparent, eval=FALSE}
+map_warp <- terra::mask(map_warp, map_warp[[4]], maskvalues = 0)
+```
+
 We can visually check the distribution of the GCPs that we have previously
 selected. To do so, we can plot the GCPs on the map of Europe to visualize their
 distribution:
