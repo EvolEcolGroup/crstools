@@ -1,4 +1,8 @@
 # crstools (development version)
+* `choose_gcp()`, `plot_gcp()` and `georeference_img()` now accept PNG images as
+  well as JPEG, with or without transparency (#27).
+* `georeference_img()` keeps the transparency of RGBA arrays, and no longer
+  leaves a `.jpg` copy of them next to the output.
 
 # crstools 1.2.0
 * implement plotting function for GCPs.

@@ -8,8 +8,8 @@
 #' `_warp.tif`.
 #'
 #' @param image_obj A character string specifying the file path to the input
-#'   image (JPEG format). The function reads this image and applies the GCPs for
-#'   georeferencing.
+#'   image (JPEG or PNG format), or an array representing the image. The
+#'   function reads this image and applies the GCPs for georeferencing.
 #'
 #' @param gcp A data frame containing the Ground Control Points (GCPs). This
 #'   dataframe can be produced with the [choose_gcp()] and [find_gcp_coords()]
@@ -106,12 +106,22 @@ georeference_img <- function(image_obj, gcp, output_path = NULL,
     )
   }
 
+  # additional GDAL options, only needed for some PNG files
+  png_options <- NULL
+
   # check if image is a file path or an array
   if (is.character(image_obj)) {
-    if (!file.exists(image_obj)) {
-      stop("File does not exist: ", image_obj)
+    img <- load_image(image_obj, require_colour = FALSE)
+    img_height <- dim(img)[1]
+    # GDAL reads PNG files as they are stored: convert palettes to RGB(A), and
+    # 16-bit channels to 8-bit, so that the output can be plotted as RGB
+    png_info <- attr(img, "info")
+    if (identical(png_info$color.type, "palette")) {
+      png_options <- c("-expand", if (dim(img)[3] == 4) "rgba" else "rgb")
+    } else if (identical(as.integer(png_info$bit.depth), 16L)) {
+      png_options <- c("-ot", "Byte", "-scale", "0", "65535", "0", "255")
     }
-    map_jpg <- image_obj
+    map_img <- image_obj
     # if image_obj is a file name, use it as the root of all filenames
     if (is.null(output_path)) {
       output_path <- tools::file_path_sans_ext(image_obj)
@@ -121,17 +131,25 @@ georeference_img <- function(image_obj, gcp, output_path = NULL,
     if (is.null(output_path)) {
       output_path <- "map"
     }
-    # write a jpeg for gdal to use
-    map_jpg <- paste0(output_path, ".jpg")
-    # write the image to a jpeg file
-    jpeg::writeJPEG(image_obj, map_jpg)
+    img_height <- dim(image_obj)[1]
+    # write an image file for gdal to use (PNG preserves RGBA alpha channels;
+    # CMYK arrays, flagged by readJPEG(), also have four channels, but can only
+    # be written as JPEG)
+    is_rgba <- length(dim(image_obj)) == 3 && dim(image_obj)[3] == 4 &&
+      is.null(attr(image_obj, "color.space"))
+    if (is_rgba) {
+      # use a temporary file, as `output_path`.png might be the original image
+      map_img <- tempfile(fileext = ".png")
+      on.exit(unlink(map_img), add = TRUE)
+      png::writePNG(image_obj, map_img)
+    } else {
+      map_img <- paste0(output_path, ".jpg")
+      jpeg::writeJPEG(image_obj, map_img)
+    }
   } else {
     stop("Image must be a file path or an array.")
   }
 
-  # Get the image height (number of rows); read from the jpeg file, as
-  # image_obj might be an array
-  img_height <- dim(jpeg::readJPEG(map_jpg))[1]
   # Flip Y axis to match GDAL coordinate origin
   gcp$y <- img_height - gcp$y
 
@@ -149,9 +167,9 @@ georeference_img <- function(image_obj, gcp, output_path = NULL,
   # Georeference using GDAL translate with GCPs
   sf::gdal_utils(
     "translate",
-    source = map_jpg,
+    source = map_img,
     dest = map_tif,
-    options = c(gcp_options, "-of", "GTiff")
+    options = c(gcp_options, png_options, "-of", "GTiff")
   )
 
   warp_options <- c(

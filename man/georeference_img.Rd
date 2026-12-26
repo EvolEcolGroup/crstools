@@ -13,8 +13,8 @@ georeference_img(
 }
 \arguments{
 \item{image_obj}{A character string specifying the file path to the input
-image (JPEG format). The function reads this image and applies the GCPs for
-georeferencing.}
+image (JPEG or PNG format), or an array representing the image. The
+function reads this image and applies the GCPs for georeferencing.}
 
 \item{gcp}{A data frame containing the Ground Control Points (GCPs). This
 dataframe can be produced with the \code{\link[=choose_gcp]{choose_gcp()}} and \code{\link[=find_gcp_coords]{find_gcp_coords()}}

@@ -173,3 +173,163 @@ test_that("georeference_img checks that there are enough GCPs", {
     )
   }
 })
+
+test_that("georeference_img supports RGB and RGBA PNG files and arrays", {
+  gcp <- data.frame(
+    id = 1:4,
+    x = c(10, 90, 90, 10),
+    y = c(10, 10, 40, 40),
+    longitude = c(0, 8, 8, 0),
+    latitude = c(40, 40, 43, 43)
+  )
+
+  for (channels in c(3, 4)) {
+    ext <- if (channels == 3) ".png" else ".PNG"
+    img_array <- array(0.5, dim = c(50, 100, channels))
+    img_file <- tempfile(fileext = ext)
+    png::writePNG(img_array, img_file)
+
+    out_file <- georeference_img(
+      img_file, gcp,
+      transform_method = "poly_1"
+    )
+    expect_true(file.exists(out_file))
+    expect_equal(
+      out_file,
+      paste0(tools::file_path_sans_ext(img_file), "_warp.tif")
+    )
+    rast_file <- terra::rast(out_file)
+    expect_equal(terra::nlyr(rast_file), channels)
+    expect_equal(
+      as.vector(terra::ext(rast_file)),
+      c(xmin = -1, xmax = 9, ymin = 39, ymax = 44),
+      tolerance = 1e-6
+    )
+
+    out_array <- georeference_img(
+      img_array, gcp,
+      output_path = tempfile(), transform_method = "poly_1"
+    )
+    rast_array <- terra::rast(out_array)
+    expect_equal(terra::nlyr(rast_array), channels)
+    expect_equal(
+      as.vector(terra::ext(rast_array)),
+      as.vector(terra::ext(rast_file))
+    )
+  }
+
+  unsupported_file <- tempfile(fileext = ".bmp")
+  writeLines("not an image", unsupported_file)
+  expect_error(
+    georeference_img(unsupported_file, gcp, output_path = tempfile()),
+    "Unsupported image format"
+  )
+})
+
+test_that("georeference_img treats CMYK arrays in the same way as files", {
+  gcp <- data.frame(
+    id = 1:4,
+    x = c(10, 90, 90, 10),
+    y = c(10, 10, 40, 40),
+    longitude = c(0, 8, 8, 0),
+    latitude = c(40, 40, 43, 43)
+  )
+  img_array <- array(0.5, dim = c(50, 100, 4))
+  attr(img_array, "color.space") <- "CMYK"
+  img_file <- tempfile(fileext = ".jpg")
+  jpeg::writeJPEG(img_array, img_file)
+
+  out_file <- georeference_img(img_file, gcp, transform_method = "poly_1")
+  out_array <- georeference_img(
+    jpeg::readJPEG(img_file), gcp,
+    output_path = tempfile(), transform_method = "poly_1"
+  )
+  # GDAL converts CMYK to RGB
+  expect_equal(terra::nlyr(terra::rast(out_file)), 3)
+  expect_equal(terra::nlyr(terra::rast(out_array)), 3)
+})
+
+test_that("georeference_img converts palette and 16-bit PNGs to 8-bit RGB", {
+  # GCPs matching the pixel grid, so that the image is not resampled
+  gcp <- data.frame(
+    id = 1:4,
+    x = c(0, 100, 100, 0),
+    y = c(0, 0, 50, 50),
+    longitude = c(0, 10, 10, 0),
+    latitude = c(40, 40, 45, 45)
+  )
+  # the left half of the image is red, the right half is blue
+  left <- rep(rep(c(TRUE, FALSE), each = 50), times = 50)
+  grid <- terra::rast(nrows = 50, ncols = 100, nlyrs = 1)
+
+  # palette, without and with a transparent colour (blue)
+  for (alpha in c(255, 0)) {
+    img_palette <- terra::setValues(grid, ifelse(left, 0, 1))
+    terra::coltab(img_palette) <- data.frame(
+      value = 0:1, red = c(200, 0), green = 0, blue = c(0, 100),
+      alpha = c(255, alpha)
+    )
+    img_file <- tempfile(fileext = ".png")
+    suppressWarnings(
+      terra::writeRaster(img_palette, img_file, datatype = "INT1U")
+    )
+    n_channels <- dim(png::readPNG(img_file))[3]
+    out <- terra::rast(
+      georeference_img(img_file, gcp, transform_method = "poly_1")
+    )
+    expect_equal(terra::nlyr(out), n_channels)
+    values <- terra::extract(out, cbind(c(2, 8), 42.5))
+    expect_equal(values[[1]], c(200, 0))
+    if (alpha == 0) {
+      # GDAL does not keep the colour of fully transparent pixels
+      expect_equal(n_channels, 4)
+      expect_equal(values[[4]], c(255, 0))
+    } else {
+      expect_equal(values[[3]], c(0, 100))
+    }
+  }
+
+  # 16-bit, without and with an alpha channel
+  for (n_channels in 3:4) {
+    channels <- cbind(ifelse(left, 200, 0), 0, ifelse(left, 0, 100), 255)
+    img_16bit <- terra::rast(
+      nrows = 50, ncols = 100, nlyrs = n_channels,
+      vals = channels[, seq_len(n_channels)] * 257
+    )
+    img_file <- tempfile(fileext = ".png")
+    suppressWarnings(
+      terra::writeRaster(img_16bit, img_file, datatype = "INT2U")
+    )
+    out <- terra::rast(
+      georeference_img(img_file, gcp, transform_method = "poly_1")
+    )
+    expect_equal(terra::nlyr(out), n_channels)
+    values <- terra::extract(out, cbind(c(2, 8), 42.5))
+    expect_equal(values[[1]], c(200, 0))
+    expect_equal(values[[3]], c(0, 100))
+    if (n_channels == 4) {
+      expect_equal(values[[4]], c(255, 255))
+    }
+  }
+})
+
+test_that("georeference_img does not overwrite a PNG with an RGBA array", {
+  gcp <- data.frame(
+    id = 1:4,
+    x = c(10, 90, 90, 10),
+    y = c(10, 10, 40, 40),
+    longitude = c(0, 8, 8, 0),
+    latitude = c(40, 40, 43, 43)
+  )
+  output_path <- tempfile()
+  img_file <- paste0(output_path, ".png")
+  png::writePNG(array(0.5, dim = c(50, 100, 4)), img_file)
+  md5_before <- tools::md5sum(img_file)
+
+  # georeference an edited version of the image
+  georeference_img(
+    array(0.8, dim = c(50, 100, 4)), gcp,
+    output_path = output_path, transform_method = "poly_1"
+  )
+  expect_equal(tools::md5sum(img_file), md5_before)
+})

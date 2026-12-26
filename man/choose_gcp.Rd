@@ -8,8 +8,9 @@ choose_gcp(image_obj, gcp = NULL, col = "red")
 }
 \arguments{
 \item{image_obj}{An array representing the image (colour images are generally
-imported as an array of nx x ny x 3 colour channels), or a file path to the
-image (currently this can only be of type .jpg).}
+imported as an array of nx x ny x 3 colour channels, or 4 channels for
+RGBA), or a file path to the image (JPEG or PNG format). Greyscale and
+CMYK images are not supported.}
 
 \item{gcp}{(optional) A dataframe of GCPs, containing columns \code{id}, \code{x},
 \code{y},\code{longitude}, \code{latitude}. This is used if we want to add additional GCP

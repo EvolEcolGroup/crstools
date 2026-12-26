@@ -32,7 +32,7 @@ To get started, we need to load the `crstools` package:
 library(crstools)
 ```
 
-Next we need a .jpg image that we scanned or downloaded. We will use a map of
+Next we need a JPEG or PNG image that we scanned or downloaded. We will use a map of
 Europe that is included with the package. The map has a number of points (the
 capitals of UK, France, Spain, Germany, Italy, and Iceland). 
 
