@@ -138,7 +138,9 @@ georeference_img <- function(image_obj, gcp, output_path = NULL,
     is_rgba <- length(dim(image_obj)) == 3 && dim(image_obj)[3] == 4 &&
       is.null(attr(image_obj, "color.space"))
     if (is_rgba) {
-      map_img <- paste0(output_path, ".png")
+      # use a temporary file, as `output_path`.png might be the original image
+      map_img <- tempfile(fileext = ".png")
+      on.exit(unlink(map_img), add = TRUE)
       png::writePNG(image_obj, map_img)
     } else {
       map_img <- paste0(output_path, ".jpg")
