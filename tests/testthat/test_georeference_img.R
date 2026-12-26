@@ -313,7 +313,7 @@ test_that("georeference_img converts palette and 16-bit PNGs to 8-bit RGB", {
   }
 })
 
-test_that("georeference_img does not overwrite a PNG with an RGBA array", {
+test_that("georeference_img does not overwrite images with an array", {
   gcp <- data.frame(
     id = 1:4,
     x = c(10, 90, 90, 10),
@@ -322,14 +322,17 @@ test_that("georeference_img does not overwrite a PNG with an RGBA array", {
     latitude = c(40, 40, 43, 43)
   )
   output_path <- tempfile()
-  img_file <- paste0(output_path, ".png")
-  png::writePNG(array(0.5, dim = c(50, 100, 4)), img_file)
-  md5_before <- tools::md5sum(img_file)
+  img_files <- paste0(output_path, c(".jpg", ".png"))
+  jpeg::writeJPEG(array(0.5, dim = c(50, 100, 3)), img_files[1])
+  png::writePNG(array(0.5, dim = c(50, 100, 4)), img_files[2])
+  md5_before <- tools::md5sum(img_files)
 
-  # georeference an edited version of the image
-  georeference_img(
-    array(0.8, dim = c(50, 100, 4)), gcp,
-    output_path = output_path, transform_method = "poly_1"
-  )
-  expect_equal(tools::md5sum(img_file), md5_before)
+  # georeference edited versions of the images (RGB and RGBA)
+  for (channels in 3:4) {
+    georeference_img(
+      array(0.8, dim = c(50, 100, channels)), gcp,
+      output_path = output_path, transform_method = "poly_1"
+    )
+    expect_equal(tools::md5sum(img_files), md5_before)
+  }
 })
