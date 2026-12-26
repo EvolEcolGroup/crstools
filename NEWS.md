@@ -1,8 +1,10 @@
 # crstools (development version)
+* `choose_gcp()`, `plot_gcp()` and `georeference_img()` now accept PNG images as
+  well as JPEG, with or without transparency (#27).
+* `georeference_img()` keeps the transparency of RGBA arrays, which are written
+  to a `.png` file instead of a `.jpg`.
 
 # crstools 1.2.0
-* Allow using PNG images in addition to JPEG in `choose_gcp()`, `plot_gcp()`,
-  and `georeference_img()`.
 * implement plotting function for GCPs.
 * Allow to choose transformation method when georeferencing rasters.
 * Add `get_pts_coords()` function to georeference individual points with 
