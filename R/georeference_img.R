@@ -106,9 +106,21 @@ georeference_img <- function(image_obj, gcp, output_path = NULL,
     )
   }
 
+  # additional GDAL options, only needed for some PNG files
+  png_options <- NULL
+
   # check if image is a file path or an array
   if (is.character(image_obj)) {
-    img_height <- dim(load_image(image_obj, require_colour = FALSE))[1]
+    img <- load_image(image_obj, require_colour = FALSE)
+    img_height <- dim(img)[1]
+    # GDAL reads PNG files as they are stored: convert palettes to RGB(A), and
+    # 16-bit channels to 8-bit, so that the output can be plotted as RGB
+    png_info <- attr(img, "info")
+    if (identical(png_info$color.type, "palette")) {
+      png_options <- c("-expand", if (dim(img)[3] == 4) "rgba" else "rgb")
+    } else if (identical(as.integer(png_info$bit.depth), 16L)) {
+      png_options <- c("-ot", "Byte", "-scale", "0", "65535", "0", "255")
+    }
     map_img <- image_obj
     # if image_obj is a file name, use it as the root of all filenames
     if (is.null(output_path)) {
@@ -155,7 +167,7 @@ georeference_img <- function(image_obj, gcp, output_path = NULL,
     "translate",
     source = map_img,
     dest = map_tif,
-    options = c(gcp_options, "-of", "GTiff")
+    options = c(gcp_options, png_options, "-of", "GTiff")
   )
 
   warp_options <- c(

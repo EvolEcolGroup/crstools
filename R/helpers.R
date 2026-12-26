@@ -44,7 +44,8 @@ load_image <- function(image_obj, require_colour = TRUE) {
     if (identical(signature[1:3], jpeg_signature)) {
       img <- jpeg::readJPEG(image_obj)
     } else if (identical(signature, png_signature)) {
-      img <- png::readPNG(image_obj)
+      # keep the metadata (colour type and bit depth) as the "info" attribute
+      img <- png::readPNG(image_obj, info = TRUE)
     } else {
       stop(
         "Unsupported image format: ", image_obj,
