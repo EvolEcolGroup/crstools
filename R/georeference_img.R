@@ -120,8 +120,11 @@ georeference_img <- function(image_obj, gcp, output_path = NULL,
       output_path <- "map"
     }
     img_height <- dim(image_obj)[1]
-    # write an image file for gdal to use (PNG preserves RGBA alpha channels)
-    if (length(dim(image_obj)) == 3 && dim(image_obj)[3] == 4) {
+    # write an image file for gdal to use (PNG preserves RGBA alpha channels;
+    # CMYK arrays, flagged by readJPEG(), also have four channels, but can only
+    # be written as JPEG)
+    if (length(dim(image_obj)) == 3 && dim(image_obj)[3] == 4 &&
+      is.null(attr(image_obj, "color.space"))) {
       map_img <- paste0(output_path, ".png")
       png::writePNG(image_obj, map_img)
     } else {

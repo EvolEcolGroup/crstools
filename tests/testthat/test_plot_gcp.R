@@ -169,3 +169,16 @@ test_that("plot_gcp identifies the image format from the file content", {
   png::writePNG(img_array, png_path)
   expect_no_error(plot_gcp(png_path, gcp = gcp))
 })
+
+test_that("plot_gcp and choose_gcp reject CMYK images", {
+  # the fourth channel is black ink, not transparency
+  img_array <- array(0.5, dim = c(20, 40, 4))
+  attr(img_array, "color.space") <- "CMYK"
+  img_path <- tempfile(fileext = ".jpg")
+  jpeg::writeJPEG(img_array, img_path)
+  gcp <- data.frame(id = 1, x = 5, y = 5)
+
+  expect_error(plot_gcp(img_path, gcp = gcp), "not CMYK")
+  expect_error(plot_gcp(jpeg::readJPEG(img_path), gcp = gcp), "not CMYK")
+  expect_error(choose_gcp(img_path), "not CMYK")
+})

@@ -58,6 +58,14 @@ load_image <- function(image_obj, require_colour = TRUE) {
   }
 
   if (require_colour) {
+    # readJPEG() flags images that are not RGB (CMYK or YCCK): their fourth
+    # channel is black ink, which would be plotted as transparency
+    if (!is.null(attr(img, "color.space"))) {
+      stop(
+        "Image must be a colour image in RGB, not ",
+        attr(img, "color.space"), "."
+      )
+    }
     if (length(dim(img)) != 3 || !(dim(img)[3] %in% c(3, 4))) {
       stop(
         "Image must be a colour image with three channels (RGB) ",

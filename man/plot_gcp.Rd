@@ -9,7 +9,8 @@ plot_gcp(image_obj, gcp, col = "red")
 \arguments{
 \item{image_obj}{An array representing the image (colour images are generally
 imported as an array of nx x ny x 3 colour channels, or 4 channels for
-RGBA), or a file path to the image (JPEG or PNG format).}
+RGBA), or a file path to the image (JPEG or PNG format). Greyscale and
+CMYK images are not supported.}
 
 \item{gcp}{A dataframe of GCPs, containing at least columns \code{id}, \code{x},
 \code{y}.}

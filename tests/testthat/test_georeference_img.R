@@ -225,3 +225,26 @@ test_that("georeference_img supports RGB and RGBA PNG files and arrays", {
     "Unsupported image format"
   )
 })
+
+test_that("georeference_img treats CMYK arrays in the same way as files", {
+  gcp <- data.frame(
+    id = 1:4,
+    x = c(10, 90, 90, 10),
+    y = c(10, 10, 40, 40),
+    longitude = c(0, 8, 8, 0),
+    latitude = c(40, 40, 43, 43)
+  )
+  img_array <- array(0.5, dim = c(50, 100, 4))
+  attr(img_array, "color.space") <- "CMYK"
+  img_file <- tempfile(fileext = ".jpg")
+  jpeg::writeJPEG(img_array, img_file)
+
+  out_file <- georeference_img(img_file, gcp, transform_method = "poly_1")
+  out_array <- georeference_img(
+    jpeg::readJPEG(img_file), gcp,
+    output_path = tempfile(), transform_method = "poly_1"
+  )
+  # GDAL converts CMYK to RGB
+  expect_equal(terra::nlyr(terra::rast(out_file)), 3)
+  expect_equal(terra::nlyr(terra::rast(out_array)), 3)
+})

@@ -8,7 +8,8 @@
 #' to improve the transformation.
 #' @param image_obj An array representing the image (colour images are generally
 #'   imported as an array of nx x ny x 3 colour channels, or 4 channels for
-#'   RGBA), or a file path to the image (JPEG or PNG format).
+#'   RGBA), or a file path to the image (JPEG or PNG format). Greyscale and
+#'   CMYK images are not supported.
 #' @param gcp A dataframe of GCPs, containing at least columns `id`, `x`,
 #'   `y`.
 #' @param col The colour of the points to be plotted on the image. Default is

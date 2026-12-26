@@ -47,7 +47,7 @@ get pretty breaks, and the exact number of Tissot's circles might differ
 from the input numbers (see \code{\link[=pretty]{pretty()}} for details). It defaults to
 c(5,5).}
 
-\item{radius}{The radius of the circles (see \code{\link[sf:geos_unary]{sf::st_buffer()}} for an
+\item{radius}{The radius of the circles (see \code{\link[sf:st_buffer]{sf::st_buffer()}} for an
 explanation of how units are created; we recommend that you explicitly
 state your units with \code{units::as_units()}, e.g. \code{units::as_units(100, "km")}). If NULL (the default), it is set to a quarter of the minimum
 distance between the centres.}
@@ -56,7 +56,7 @@ distance between the centres.}
 
 \item{alpha}{The transparency of the circles}
 
-\item{...}{Other arguments passed on to \code{\link[ggplot2:ggsf]{ggplot2::geom_sf()}}}
+\item{...}{Other arguments passed on to \code{\link[ggplot2:geom_sf]{ggplot2::geom_sf()}}}
 }
 \value{
 A ggplot2 object
