@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">crstools</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9001</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9002</span>
       </span>
     </div>
 
@@ -34,7 +34,7 @@
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu"><li>
+  <ul class="dropdown-menu"><li>
       <a href="../articles/georeference_image.html">Georeference an image</a>
     </li>
   </ul></li>
@@ -62,7 +62,11 @@
 
     <div class="section level2">
 <h2 class="page-header" data-toc-text="development version" id="crstools-development-version">crstools (development version)<a class="anchor" aria-label="anchor" href="#crstools-development-version"></a></h2>
-</div>
+<ul><li>
+<code><a href="../reference/choose_gcp.html">choose_gcp()</a></code>, <code><a href="../reference/plot_gcp.html">plot_gcp()</a></code> and <code><a href="../reference/georeference_img.html">georeference_img()</a></code> now accept PNG images as well as JPEG, with or without transparency (<a href="https://github.com/EvolEcolGroup/crstools/issues/27" class="external-link">#27</a>).</li>
+<li>
+<code><a href="../reference/georeference_img.html">georeference_img()</a></code> keeps the transparency of RGBA arrays, and no longer leaves a <code>.jpg</code> copy of them next to the output.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.2.0" id="crstools-120">crstools 1.2.0<small>2026-11-27</small><a class="anchor" aria-label="anchor" href="#crstools-120"></a></h2>
 <ul><li>implement plotting function for GCPs.</li>

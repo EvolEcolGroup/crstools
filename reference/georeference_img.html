@@ -22,7 +22,7 @@ _warp.tif."><meta property="og:image" content="/logo.png"><!-- mathjax --><scrip
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">crstools</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9001</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9002</span>
       </span>
     </div>
 
@@ -39,7 +39,7 @@ _warp.tif."><meta property="og:image" content="/logo.png"><!-- mathjax --><scrip
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu"><li>
+  <ul class="dropdown-menu"><li>
       <a href="../articles/georeference_image.html">Georeference an image</a>
     </li>
   </ul></li>
@@ -90,8 +90,8 @@ system (EPSG:4326). The warped image is saved as a new file with the suffix
 
 <dl><dt id="arg-image-obj">image_obj<a class="anchor" aria-label="anchor" href="#arg-image-obj"></a></dt>
 <dd><p>A character string specifying the file path to the input
-image (JPEG format). The function reads this image and applies the GCPs for
-georeferencing.</p></dd>
+image (JPEG or PNG format), or an array representing the image. The
+function reads this image and applies the GCPs for georeferencing.</p></dd>
 
 
 <dt id="arg-gcp">gcp<a class="anchor" aria-label="anchor" href="#arg-gcp"></a></dt>

@@ -36,7 +36,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">crstools</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9001</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9002</span>
       </span>
     </div>
 
@@ -54,7 +54,7 @@
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
 <li>
       <a href="../articles/georeference_image.html">Georeference an image</a>
     </li>
@@ -110,10 +110,10 @@ script or the console.</p>
 package:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EvolEcolGroup/crstools" class="external-link">crstools</a></span><span class="op">)</span></span></code></pre></div>
-<p>Next we need a .jpg image that we scanned or downloaded. We will use
-a map of Europe that is included with the package. The map has a number
-of points (the capitals of UK, France, Spain, Germany, Italy, and
-Iceland).</p>
+<p>Next we need a JPEG or PNG image that we scanned or downloaded. We
+will use a map of Europe that is included with the package. The map has
+a number of points (the capitals of UK, France, Spain, Germany, Italy,
+and Iceland).</p>
 <p>Our task is to georeference this image and then extract the
 coordinates of those capitals. We will copy a version of the image to a
 temporary directory, and work on that:</p>

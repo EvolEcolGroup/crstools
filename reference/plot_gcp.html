@@ -22,7 +22,7 @@ to improve the transformation."><meta property="og:image" content="/logo.png"><!
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">crstools</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9001</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9002</span>
       </span>
     </div>
 
@@ -39,7 +39,7 @@ to improve the transformation."><meta property="og:image" content="/logo.png"><!
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu"><li>
+  <ul class="dropdown-menu"><li>
       <a href="../articles/georeference_image.html">Georeference an image</a>
     </li>
   </ul></li>
@@ -85,8 +85,9 @@ to improve the transformation.</p>
 
 <dl><dt id="arg-image-obj">image_obj<a class="anchor" aria-label="anchor" href="#arg-image-obj"></a></dt>
 <dd><p>An array representing the image (colour images are generally
-imported as an array of nx x ny x 3 colour channels), or a file path to the
-image (currently this can only be of type .jpg).</p></dd>
+imported as an array of nx x ny x 3 colour channels, or 4 channels for
+RGBA), or a file path to the image (JPEG or PNG format). Greyscale and
+CMYK images are not supported.</p></dd>
 
 
 <dt id="arg-gcp">gcp<a class="anchor" aria-label="anchor" href="#arg-gcp"></a></dt>
