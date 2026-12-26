@@ -7,8 +7,8 @@
 #' This can be helpful in thinking about here additional GCPs might be needed
 #' to improve the transformation.
 #' @param image_obj An array representing the image (colour images are generally
-#'   imported as an array of nx x ny x 3 colour channels), or a file path to the
-#'   image (currently this can only be of type .jpg).
+#'   imported as an array of nx x ny x 3 colour channels, or 4 channels for
+#'   RGBA), or a file path to the image (JPEG or PNG format).
 #' @param gcp A dataframe of GCPs, containing at least columns `id`, `x`,
 #'   `y`.
 #' @param col The colour of the points to be plotted on the image. Default is
@@ -27,22 +27,7 @@
 #' # plot
 #' plot_gcp(img_path, gcp = gcp_europe)
 plot_gcp <- function(image_obj, gcp, col = "red") {
-  # check if image is a file path or an array
-  if (is.character(image_obj)) {
-    if (!file.exists(image_obj)) {
-      stop("File does not exist: ", image_obj)
-    }
-    img <- jpeg::readJPEG(image_obj)
-  } else if (is.array(image_obj)) {
-    img <- image_obj
-  } else {
-    stop("Image must be a file path or an array.")
-  }
-
-  # check if image is a valid array
-  if (length(dim(img)) != 3 || dim(img)[3] != 3) {
-    stop("Image must be a colour image with three channels (RGB).")
-  }
+  img <- load_image(image_obj)
   # check gcp is provided
   if (missing(gcp)) {
     stop("No GCPs provided.")

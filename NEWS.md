@@ -1,4 +1,6 @@
 # crstools 1.2.0
+* Allow using PNG images in addition to JPEG in `choose_gcp()`, `plot_gcp()`,
+  and `georeference_img()`.
 * implement plotting function for GCPs.
 * Allow to choose transformation method when georeferencing rasters.
 * Add `get_pts_coords()` function to georeference individual points with 

@@ -15,8 +15,8 @@
 #' check which convention your image processing library uses when working with
 #' pixel coordinates.
 #' @param image_obj An array representing the image (colour images are generally
-#'   imported as an array of nx x ny x 3 colour channels), or a file path to the
-#'   image (currently this can only be of type .jpg).
+#'   imported as an array of nx x ny x 3 colour channels, or 4 channels for
+#'   RGBA), or a file path to the image (JPEG or PNG format).
 #' @param gcp (optional) A dataframe of GCPs, containing columns `id`, `x`,
 #'   `y`,`longitude`, `latitude`. This is used if we want to add additional GCP
 #'   to an existing list (usually created by running this function multiple
@@ -35,22 +35,7 @@
 #'   # after the first set of points is chosen, we can add more points
 #'   gcp_europe <- choose_gcp(img_path, gcp = gcp_europe)
 choose_gcp <- function(image_obj, gcp = NULL, col = "red") {
-  # check if image is a file path or an array
-  if (is.character(image_obj)) {
-    if (!file.exists(image_obj)) {
-      stop("File does not exist: ", image_obj)
-    }
-    img <- jpeg::readJPEG(image_obj)
-  } else if (is.array(image_obj)) {
-    img <- image_obj
-  } else {
-    stop("Image must be a file path or an array.")
-  }
-
-  # check if image is a valid array
-  if (length(dim(img)) != 3 || dim(img)[3] != 3) {
-    stop("Image must be a colour image with three channels (RGB).")
-  }
+  img <- load_image(image_obj)
   # check if gcp is a dataframe
   if (!is.null(gcp) && !is.data.frame(gcp)) {
     stop("gcp must be a dataframe with columns id, x, y, longitude, latitude.")

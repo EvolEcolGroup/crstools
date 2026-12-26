@@ -173,3 +173,55 @@ test_that("georeference_img checks that there are enough GCPs", {
     )
   }
 })
+
+test_that("georeference_img supports RGB and RGBA PNG files and arrays", {
+  gcp <- data.frame(
+    id = 1:4,
+    x = c(10, 90, 90, 10),
+    y = c(10, 10, 40, 40),
+    longitude = c(0, 8, 8, 0),
+    latitude = c(40, 40, 43, 43)
+  )
+
+  for (channels in c(3, 4)) {
+    ext <- if (channels == 3) ".png" else ".PNG"
+    img_array <- array(0.5, dim = c(50, 100, channels))
+    img_file <- tempfile(fileext = ext)
+    png::writePNG(img_array, img_file)
+
+    out_file <- georeference_img(
+      img_file, gcp,
+      transform_method = "poly_1"
+    )
+    expect_true(file.exists(out_file))
+    expect_equal(
+      out_file,
+      paste0(tools::file_path_sans_ext(img_file), "_warp.tif")
+    )
+    rast_file <- terra::rast(out_file)
+    expect_equal(terra::nlyr(rast_file), channels)
+    expect_equal(
+      as.vector(terra::ext(rast_file)),
+      c(xmin = -1, xmax = 9, ymin = 39, ymax = 44),
+      tolerance = 1e-6
+    )
+
+    out_array <- georeference_img(
+      img_array, gcp,
+      output_path = tempfile(), transform_method = "poly_1"
+    )
+    rast_array <- terra::rast(out_array)
+    expect_equal(terra::nlyr(rast_array), channels)
+    expect_equal(
+      as.vector(terra::ext(rast_array)),
+      as.vector(terra::ext(rast_file))
+    )
+  }
+
+  unsupported_file <- tempfile(fileext = ".bmp")
+  writeLines("not an image", unsupported_file)
+  expect_error(
+    georeference_img(unsupported_file, gcp, output_path = tempfile()),
+    "Unsupported image format"
+  )
+})

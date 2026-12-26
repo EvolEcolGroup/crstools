@@ -114,3 +114,40 @@ test_that("choose_gcp works with an empty gcp data frame", {
   grDevices::dev.off()
   expect_equal(gcp$id, 1)
 })
+
+test_that("plot_gcp and choose_gcp support RGB and RGBA PNG files", {
+  local_mocked_bindings(
+    x11 = function(...) grDevices::pdf(NULL),
+    .package = "grDevices"
+  )
+  local_mocked_bindings(
+    locator = function(...) list(x = c(35, 5), y = c(5, 15)),
+    .package = "graphics"
+  )
+
+  for (channels in c(3, 4)) {
+    ext <- if (channels == 3) ".png" else ".PNG"
+    img_path <- tempfile(fileext = ext)
+    png::writePNG(array(0.5, dim = c(20, 40, channels)), img_path)
+
+    gcp <- choose_gcp(img_path)
+    grDevices::dev.off()
+    expect_equal(gcp$x, c(35, 5))
+    expect_equal(gcp$y, c(5, 15))
+    expect_equal(attr(gcp, "image_dims"), c(20, 40, channels))
+
+    grDevices::pdf(NULL)
+    expect_no_error(plot_gcp(img_path, gcp = gcp))
+    usr <- graphics::par("usr")
+    grDevices::dev.off()
+    expect_equal(usr[1:2], c(0, 40) + c(-1, 1) * 0.04 * 40)
+    expect_equal(usr[3:4], c(0, 20) + c(-1, 1) * 0.04 * 20)
+  }
+
+  unsupported_path <- tempfile(fileext = ".bmp")
+  writeLines("not an image", unsupported_path)
+  expect_error(
+    plot_gcp(unsupported_path, gcp = data.frame(id = 1, x = 1, y = 1)),
+    "Unsupported image format"
+  )
+})
