@@ -29,7 +29,7 @@ All proposed in the review of #50 and #51, which Andrea approved for merging
 ## Known limitations
 
 - `choose_gcp()` and `plot_gcp()` reject greyscale images, which
-  `georeference_img()` accepts.
+  `georeference_img()` accepts (#53).
 - PNGs with a tRNS colour key (one colour marked as transparent, no alpha):
   GDAL treats the key as nodata. In 16-bit files `-scale` does not rescale it,
   so the transparency is lost or the wrong pixels become NA; in 8-bit RGB files

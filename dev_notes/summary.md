@@ -1,13 +1,16 @@
 # crstools: summary
 
-Updated 2026-12-27 (laptopX1gen14). There is no issue in claude_jobs for this
-package.
+Updated 2026-12-27 (laptopX1gen14). One section: the package's issue in
+dramanica/claude_jobs, with the single list of its tasks.
 
-## crstools
+## crstools: dramanica/claude_jobs#36
+
+R package to choose map projections, show their distortion and georeference maps.
 
 **Status.** `dev` is at 1.2.0.9003 and CI passes; CRAN has 1.2.0. PNG support
-(#50) and the fix for overwritten images (#51) are merged into `dev`, not yet
-into `main`. Details in `dev_notes/handover.md`.
+(EvolEcolGroup/crstools#50) and the fix for overwritten images
+(EvolEcolGroup/crstools#51) are merged into `dev`, not yet into `main`. Details
+in `dev_notes/handover.md`.
 
 The georeferencing functions now read JPEG and PNG files, including palette and
 16-bit PNGs. The remaining limitations, all in uncommon files except greyscale
@@ -15,6 +18,10 @@ images, are in `image_input.md`.
 
 **Next steps**
 
-- [ ] **P3** [decide] Should `choose_gcp()` and `plot_gcp()` accept greyscale images? Options: yes, or keep the error. Recommended: yes, because scanned maps are often greyscale and `georeference_img()` already accepts them.
-- [ ] **P3** [decide] Close #27 (PNG support) now, or when `dev` reaches `main`? Recommended: at the release, which closes it automatically if the PR into `main` says "Fixes #27".
-- [ ] **P3** [cleanup] Delete the old branches `polynomial_residuals` (PR #41, closed) and `quartz_osx`, if Andrea Pozzi no longer needs them.
+- [ ] **P2** [review] Merge EvolEcolGroup/crstools#52 into `dev`: sets up `dev_notes/`, no change to the package.
+- [ ] **P2** [claude] Accept greyscale images in `choose_gcp()` and `plot_gcp()` (EvolEcolGroup/crstools#53): done when greyscale JPEG and PNG files work in all three georeferencing functions.
+- [ ] **P3** [claude] At the next release, close EvolEcolGroup/crstools#27 (PNG support): put "Fixes #27" in the PR from `dev` into `main`.
+
+**Done**
+
+- Old branches `polynomial_residuals` and `quartz_osx` deleted, 27 December 2026.

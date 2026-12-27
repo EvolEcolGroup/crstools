@@ -8,29 +8,28 @@ is in `progress.md`; designs are in the topic documents listed in `README.md`.
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
 | `dev-notes` | sets up `dev_notes/` | `dev` | yes | see its PR |
-| `polynomial_residuals` | one commit renaming a test file (October 2026) | old `projection_distortion` | yes | no (PR #41 closed) |
-| `quartz_osx` | temporary fix for `x11()` on macOS (July 2025) | old | yes | no |
 
 ## Next tasks
 
-### 1. **P3** [decide] Greyscale images in `choose_gcp()` and `plot_gcp()`
+### 1. **P2** [review] Merge #52
 
+- Sets up `dev_notes/`; no version bump needed. Delete `dev-notes` afterwards.
+
+### 2. **P2** [claude] Greyscale images in `choose_gcp()` and `plot_gcp()` (#53)
+
+- **Branch:** create it from `dev`.
 - **Read first:** `image_input.md`, `load_image()` in `R/helpers.R`.
-- **Do, if yes:** in `load_image(require_colour = TRUE)`, also accept matrices
-  and grey + alpha arrays (2 channels), expanded to RGB(A) for `rasterImage()`.
-  Update the docs of both functions, which say greyscale is not supported.
+- **Do:** in `load_image(require_colour = TRUE)`, also accept matrices and
+  arrays with 1 or 2 channels (grey, grey + alpha), expanded to RGB(A) for
+  `rasterImage()`. Update the docs of both functions, which say that greyscale
+  is not supported, NEWS and the version.
 - **Check:** `devtools::test(filter = "plot_gcp|georeference_img")`.
 - **Done when:** greyscale JPEG and PNG files work in all three functions.
 
-### 2. **P3** [decide] Close #27
+### 3. **P3** [claude] Close #27 at the next release
 
-- **Do:** add "Fixes #27" to the next PR from `dev` into `main`, or close it by
-  hand.
-
-### 3. **P3** [cleanup] Old branches
-
-- **Do:** ask before deleting `polynomial_residuals` and `quartz_osx`; neither
-  commit is in `dev`.
+- **Do:** put "Fixes #27" in the PR from `dev` into `main`. A comment on the
+  issue already says that it is fixed in `dev` (`24b9b2b`).
 
 ## Desktop queue
 
