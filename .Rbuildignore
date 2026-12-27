@@ -12,3 +12,4 @@ codecov.yml
 ^\.claude$
 ^pkgdown$
 ^docs$
+^dev_notes$
