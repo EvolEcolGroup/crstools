@@ -5,17 +5,11 @@ is in `progress.md`; designs are in the topic documents listed in `README.md`.
 
 ## Branches
 
-| branch | purpose | base | pushed | merged |
-|---|---|---|---|---|
-| `dev-notes` | sets up `dev_notes/` | `dev` | yes | see its PR |
+None: everything is merged into `dev`.
 
 ## Next tasks
 
-### 1. **P2** [review] Merge #52
-
-- Sets up `dev_notes/`; no version bump needed. Delete `dev-notes` afterwards.
-
-### 2. **P2** [claude] Greyscale images in `choose_gcp()` and `plot_gcp()` (#53)
+### 1. **P2** [claude] Greyscale images in `choose_gcp()` and `plot_gcp()` (#53)
 
 - **Branch:** create it from `dev`.
 - **Read first:** `image_input.md`, `load_image()` in `R/helpers.R`.
@@ -26,7 +20,7 @@ is in `progress.md`; designs are in the topic documents listed in `README.md`.
 - **Check:** `devtools::test(filter = "plot_gcp|georeference_img")`.
 - **Done when:** greyscale JPEG and PNG files work in all three functions.
 
-### 3. **P3** [claude] Close #27 at the next release
+### 2. **P3** [claude] Close #27 at the next release
 
 - **Do:** put "Fixes #27" in the PR from `dev` into `main`. A comment on the
   issue already says that it is fixed in `dev` (`24b9b2b`).

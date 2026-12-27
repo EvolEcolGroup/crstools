@@ -18,10 +18,10 @@ images, are in `image_input.md`.
 
 **Next steps**
 
-- [ ] **P2** [review] Merge EvolEcolGroup/crstools#52 into `dev`: sets up `dev_notes/`, no change to the package.
 - [ ] **P2** [claude] Accept greyscale images in `choose_gcp()` and `plot_gcp()` (EvolEcolGroup/crstools#53): done when greyscale JPEG and PNG files work in all three georeferencing functions.
 - [ ] **P3** [claude] At the next release, close EvolEcolGroup/crstools#27 (PNG support): put "Fixes #27" in the PR from `dev` into `main`.
 
 **Done**
 
 - Old branches `polynomial_residuals` and `quartz_osx` deleted, 27 December 2026.
+- `dev_notes/` set up: EvolEcolGroup/crstools#52, 27 December 2026.
